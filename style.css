@@ -137,3 +137,7 @@ footer li { margin: .3rem 0; }
   padding: .5rem .7rem; font-size: .82rem; line-height: 1.45; max-width: 19rem;
 }
 .tooltip b { display: block; font-size: .9rem; }
+
+/* ---------- prototype writeup ---------- */
+#writeup h3 { margin-top: 1.4rem; }
+#writeup p { max-width: 46rem; }

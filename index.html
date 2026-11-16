@@ -137,6 +137,15 @@
     <p>Phoenix and Miami will add the most cooling-degree-days, but they already have air conditioning everywhere. Minneapolis, Chicago and New York will see their cooling demand double to quadruple, in cities where many homes, schools and apartments were never built to be cooled. Seeing every city on one map hides that; putting absolute and relative change side by side, and following one city through three futures, makes it obvious. And the gap between the scenarios shows this is still a choice: under strong climate action, cooling demand levels off by mid-century instead of climbing all the way to 2100.</p>
   </section>
 
+  <!-- ============ PROTOTYPE WRITEUP ============ -->
+  <section class="block prose-block" id="writeup">
+    <h2>Prototype writeup</h2>
+    <h3>What we have done so far</h3>
+    <p>We pulled monthly near-surface air temperature from three CMIP6 models (GFDL-ESM4, MPI-ESM1-2-LR and MRI-ESM2-0) for the historical run and three future scenarios, and turned it into yearly cooling-degree-days for 11 U.S. cities. The page is laid out as a full story: a hook that asks about your own city, a scrolling sequence built with Scrollama that walks through the "and, but, therefore" of the data, and a closing takeaway. Each story step drives one sticky chart, so the map, the slope chart and the line chart change as you scroll. After the story there is a month-by-decade heatmap for Phoenix with a play button, a bill estimator where you type in your own summer bill, and an explore section where the map, bar chart and line chart are linked by city and scenario. Most charts are working with hover tooltips, and the main text is drafted, but the styling, annotations and video are still rough.</p>
+    <h3>What will be most challenging</h3>
+    <p>The hardest part will be getting the cooling-degree-day numbers to feel trustworthy. Because we are using monthly averages on roughly 1° grid cells, our absolute values come out lower than the real station numbers (Phoenix is about 3,100 here versus about 4,500 observed), and Seattle shows almost no cooling demand at all. We plan to switch to the daily temperature tables, but that means much more data to read and a new processing step, and we will need to check that the city values line up with NOAA normals. The second challenge is showing uncertainty without overwhelming the reader: the three models disagree by several hundred degree-days, and we want the story to say clearly that the direction is certain even when the size is not. Finally, the bill estimator has to stay honest, since it scales a reader's own bill by projected demand and does not model future electricity prices or better insulation.</p>
+  </section>
+
   <!-- ============ VIDEO ============ -->
   <section class="block" id="video">
     <h2>Demo video</h2>
