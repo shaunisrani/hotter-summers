@@ -72,7 +72,7 @@ function makeMap(container, { onClick } = {}) {
   const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
   svg.append('g').selectAll('path').data(statesGeo).join('path').attr('class', 'state').attr('d', d3.geoPath());
   const gB = svg.append('g'), gL = svg.append('g');
-  const title = svg.append('text').attr('x', W - 10).attr('y', 22).attr('text-anchor', 'end').attr('class', 'annot').style('font-size', '15px').style('font-weight', 700);
+  const title = svg.append('text').attr('x', W - 10).attr('y', 22).attr('text-anchor', 'end').attr('class', 'annot').style('font-size', '17px').style('font-weight', 700);
   const r = d3.scaleSqrt().range([0, 46]);
   // fixed domains so circles are comparable across steps/scenarios
   const maxBase = d3.max(data.cities, (c) => stats(c, 'ssp585').base);
@@ -135,7 +135,7 @@ function makeBars(container, { onClick, width = 760 } = {}) {
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).ticks(5).tickFormat((d) => `×${d}`));
   svg.append('line').attr('class', 'today-line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', m.top - 6).attr('y2', H - m.bottom);
   svg.append('text').attr('x', x(1)).attr('y', m.top - 10).attr('text-anchor', 'start').attr('dx', 4).text('×1 = no change');
-  const title = svg.append('text').attr('x', 0).attr('y', 14).attr('class', 'annot').style('font-size', '15px').style('font-weight', 700);
+  const title = svg.append('text').attr('x', 0).attr('y', 14).attr('class', 'annot').style('font-size', '17px').style('font-weight', 700);
   const gBars = svg.append('g'), gNames = svg.append('g'), gVals = svg.append('g'), gAnn = svg.append('g').attr('class', 'annot');
 
   function update({ scenario = 'ssp585', active = null, annotate = false, showTitle = false }) {
@@ -187,7 +187,7 @@ function makeLine(container) {
   const gX = svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.bottom})`);
   const gY = svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.left},0)`);
   svg.append('text').attr('x', m.left).attr('y', 40).text('Cooling-degree-days per year (10-yr rolling mean)');
-  const title = svg.append('text').attr('x', m.left).attr('y', 16).attr('class', 'annot').style('font-size', '15px').style('font-weight', 700);
+  const title = svg.append('text').attr('x', m.left).attr('y', 16).attr('class', 'annot').style('font-size', '17px').style('font-weight', 700);
   const gBand = svg.append('g'), gModels = svg.append('g'), gLines = svg.append('g'), gEnd = svg.append('g'), gAnn = svg.append('g').attr('class', 'annot');
   const hover = svg.append('g').style('display', 'none');
   hover.append('line').attr('class', 'crosshair').attr('y1', m.top).attr('y2', H - m.bottom);
@@ -266,40 +266,28 @@ function makeLine(container) {
 // ======================================================================
 // Shared state & hero
 // ======================================================================
+// The city the reader follows is picked by clicking the map (or bars); the
+// compact select above the chart is a keyboard-accessible fallback.
 const state = { city: 'Minneapolis' };
-function fillCitySelect(sel, value) {
-  d3.select(sel).selectAll('option').data(cityNames).join('option').attr('value', (d) => d).text((d) => d);
-  d3.select(sel).property('value', value);
-}
-['#heroCity', '#billCity', '#exCity'].forEach((s) => fillCitySelect(s, state.city));
-function setCity(name, source) {
+d3.select('#storyCity').selectAll('option').data(cityNames).join('option').attr('value', (d) => d).text((d) => d);
+d3.select('#storyCity').property('value', state.city).on('change', (e) => setCity(e.target.value));
+function setCity(name) {
+  if (name === state.city) return;
   state.city = name;
-  ['#heroCity', '#billCity', '#exCity'].forEach((s) => d3.select(s).property('value', name));
-  updateHero(); updateStoryText(); renderStep(currentStep); updateBill(); updateExplore();
-}
-d3.select('#heroCity').on('change', (e) => setCity(e.target.value));
-d3.select('#billCity').on('change', (e) => setCity(e.target.value));
-d3.select('#exCity').on('change', (e) => setCity(e.target.value));
-
-function updateHero() {
-  const c = cityByName.get(state.city);
-  const s = stats(c, 'ssp585', 2055, 2069); // around retirement for today's ~20-year-olds (~2066)
-  const days = s.delta / 15; // a typical summer day is ~15 °F above 65 °F → ~15 CDD
-  d3.select('#heroAnswer').html(
-    `Around 2066, under high emissions, <b>${c.name}</b> would need about <b>${fmt(Math.max(0, s.delta))} more cooling-degree-days</b> a year than in 1985–2014` +
-    (s.ratio ? `, <b>${fmt1(s.ratio)}×</b> as much air conditioning` : '') +
-    (days >= 1 ? `. That is like adding roughly <b>${fmt(days)} extra hot summer days</b>.` : '.'));
+  d3.select('#storyCity').property('value', name);
+  updateStoryText(); updateBill(); renderStep(currentStep);
 }
 
 // ======================================================================
 // Scrollytelling
 // ======================================================================
 const story = {
-  map: makeMap('#v-map'),
-  bars: makeBars('#v-bars'),
+  map: makeMap('#v-map', { onClick: setCity }),
+  bars: makeBars('#v-bars', { onClick: setCity }),
   line: makeLine('#v-line'),
 };
-const STEP_VIEW = { base: 'map', delta: 'map', ratio: 'bars', city: 'line', scenarios: 'line', models: 'line' };
+const STEP_VIEW = { base: 'map', delta: 'map', ratio: 'bars', city: 'line', bill: 'bill', scenarios: 'line', models: 'line' };
+const FOLLOW_HINT = { map: 'or click a city on the map', bars: 'or click a city’s bar' };
 let currentStep = 'base';
 
 function ranked(fn) { return d3.sort(data.cities, (c) => -fn(c)); }
@@ -313,7 +301,7 @@ function updateStoryText() {
   d3.select('#s-ratio').html(`Measured against what each city is used to, the picture flips. <b>${byRatio[0].name}</b>’s cooling demand multiplies <b>${fmt1(st(byRatio[0].name).ratio)}×</b> and <b>${byRatio[1].name}</b>’s ${fmt1(st(byRatio[1].name).ratio)}×, while <b>${byDelta[0].name}</b>’s grows only ${fmt1(st(byDelta[0].name).ratio)}×. Northern homes, schools and transit were mostly built without air conditioning.`);
   const c = cityByName.get(state.city), s5 = stats(c, 'ssp585'), s1 = stats(c, 'ssp126');
   d3.select('#s-city-h').text(`${c.name}: from ${fmt(s5.base)} to ${fmt(s5.end)}`);
-  d3.select('#s-city').html(`Following ${c.name} through the high-emissions future, cooling demand climbs from about <b>${fmt(s5.base)}</b> cooling-degree-days a year to <b>${fmt(s5.end)}</b> by 2070–2099. Change the city at the top of the page to follow a different one.`);
+  d3.select('#s-city').html(`Following ${c.name} through the high-emissions future, cooling demand climbs from about <b>${fmt(s5.base)}</b> cooling-degree-days a year to <b>${fmt(s5.end)}</b> by 2070–2099. Scroll back up and click another city on the map, or use the picker above the chart, to follow a different one.`);
   d3.select('#s-scen').html(`Under strong climate action (SSP1-2.6), ${c.name} levels off near <b>${fmt(s1.end)}</b> CDD. Under high emissions it keeps climbing to <b>${fmt(s5.end)}</b>. The space between the blue and red lines is the part of future cooling bills that is still up to us.`);
   const lo = MODELS.map((m) => d3.mean(c.series.ssp585.models[m].slice(-30)));
   d3.select('#s-models').html(`Three independent climate models give ${c.name} end-century values from <b>${fmt(d3.min(lo))}</b> to <b>${fmt(d3.max(lo))}</b> CDD under high emissions. That spread is real uncertainty, but every model rises. The direction is not in doubt.`);
@@ -324,11 +312,13 @@ function renderStep(step) {
   const view = STEP_VIEW[step];
   d3.selectAll('.view').classed('on', false);
   d3.select(`#v-${view}`).classed('on', true);
+  d3.select('#followHint').text(FOLLOW_HINT[view] || '');
   const cap = d3.select('#viewCaption');
   if (step === 'base') { story.map.update({ metric: 'base', active: state.city, showTitle: true }); cap.text('Circle area = cooling-degree-days per year (3-model mean, historical run). Hover for values.'); }
   if (step === 'delta') { story.map.update({ metric: 'delta', scenario: 'ssp585', active: state.city, showTitle: true }); cap.text('Circle area = added cooling-degree-days per year, 2070–2099 vs 1985–2014, high emissions.'); }
   if (step === 'ratio') { story.bars.update({ scenario: 'ssp585', active: state.city, annotate: true, showTitle: true }); cap.text('Seattle is excluded: its baseline is near zero in the model grid cell, so a ratio is not meaningful.'); }
   if (step === 'city') { story.line.update({ city: state.city, scenario: 'ssp585', mode: 'one', showTitle: true }); cap.text('10-year rolling mean of three climate models. Hover the chart to read any year.'); }
+  if (step === 'bill') { updateBill(); cap.text('Prices and home efficiency held at today’s levels, so the change is from the weather alone. Scaled by the 3-model mean.'); }
   if (step === 'scenarios') { story.line.update({ city: state.city, scenario: 'ssp585', mode: 'all', annotate: true, showTitle: true }); cap.text('Blue: strong climate action · Orange: middle of the road · Red: high emissions.'); }
   if (step === 'models') { story.line.update({ city: state.city, scenario: 'ssp585', mode: 'all', showModels: true, annotate: true, showTitle: true }); cap.text('Thin lines: GFDL-ESM4, MPI-ESM1-2-LR, MRI-ESM2-0 under high emissions. Shading: their range.'); }
 }
@@ -437,14 +427,16 @@ seasonUpdate();
 // Personal bill estimate
 // ======================================================================
 const billChart = (() => {
-  const W = 760, H = 230, m = { top: 20, right: 120, bottom: 30, left: 150 };
-  const svg = d3.select('#billChart').append('svg').attr('viewBox', `0 0 ${W} ${H}`);
+  const W = 760, H = 300, m = { top: 50, right: 110, bottom: 34, left: 160 };
+  const svg = d3.select('#v-bill').append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
+  const title = svg.append('text').attr('x', 0).attr('y', 16).attr('class', 'annot').style('font-size', '17px').style('font-weight', 700);
   const x = d3.scaleLinear().range([m.left, W - m.right]);
   const yb = d3.scaleBand().domain(['Today (1985–2014)', '2040–2069', '2070–2099']).range([m.top, H - m.bottom]).padding(0.3);
   const gX = svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.bottom})`);
   const gBars = svg.append('g'), gTxt = svg.append('g');
   svg.append('g').selectAll('text').data(yb.domain()).join('text').attr('class', 'bar-name').attr('text-anchor', 'end').attr('x', m.left - 8).attr('y', (d) => yb(d) + yb.bandwidth() / 2 + 4).text((d) => d);
-  function update(rows, exp) {
+  function update(rows, exp, cityName) {
+    title.text(`${cityName}: summer cooling bill per month · ${LABELS[exp]}`);
     x.domain([0, d3.max(rows, (d) => d.v) * 1.1 || 1]);
     gX.call(d3.axisBottom(x).ticks(5).tickFormat((d) => `$${d}`));
     gBars.selectAll('rect').data(rows, (d) => d.k).join('rect').attr('x', x(0)).attr('y', (d) => yb(d.k)).attr('height', yb.bandwidth()).attr('rx', 3)
@@ -461,41 +453,21 @@ function updateBill() {
   const now = Math.max(0, +d3.select('#billInput').property('value') || 0);
   const mid = stats(c, exp, 2040, 2069), end = stats(c, exp, 2070, 2099);
   if (!end.ratio) {
-    billChart.update([{ k: 'Today (1985–2014)', v: now }, { k: '2040–2069', v: now }, { k: '2070–2099', v: now }], exp);
-    d3.select('#billReadout').html(`${c.name}’s climate-model grid cell shows almost no cooling demand today, so we can’t scale a bill from it. Try another city.`);
+    billChart.update([{ k: 'Today (1985–2014)', v: now }, { k: '2040–2069', v: now }, { k: '2070–2099', v: now }], exp, c.name);
+    d3.select('#billReadout').html(`${c.name}’s climate-model grid cell shows almost no cooling demand today, so we can’t scale a bill from it. Pick another city above the chart.`);
     return;
   }
   const rows = [{ k: 'Today (1985–2014)', v: now }, { k: '2040–2069', v: now * mid.ratio }, { k: '2070–2099', v: now * end.ratio }];
-  billChart.update(rows, exp);
+  billChart.update(rows, exp, c.name);
   d3.select('#billReadout').html(`In <b>${c.name}</b> under ${LONG[exp]}, a $${fmt(now)} summer cooling bill would become about <b>$${fmt(now * mid.ratio)}</b> by mid-century and <b>$${fmt(now * end.ratio)}</b> by late century, from the weather alone.`);
 }
 d3.select('#billScenario').on('change', updateBill);
 d3.select('#billInput').on('input', updateBill);
 
 // ======================================================================
-// Free explore (linked views)
-// ======================================================================
-const ex = {
-  map: makeMap('#ex-map', { onClick: (n) => setCity(n) }),
-  bars: makeBars('#ex-bars', { onClick: (n) => setCity(n), width: 500 }),
-  line: makeLine('#ex-line'),
-};
-d3.select('#exScenario').on('change', updateExplore);
-d3.select('#exModels').on('change', updateExplore);
-function updateExplore() {
-  const scenario = d3.select('#exScenario').property('value');
-  const showModels = d3.select('#exModels').property('checked');
-  ex.map.update({ metric: 'delta', scenario, active: state.city });
-  ex.bars.update({ scenario, active: state.city });
-  ex.line.update({ city: state.city, scenario, mode: 'all', showModels });
-  d3.select('#exLineTitle').text(`${state.city}: cooling-degree-days under three futures (highlighted: ${LABELS[scenario]})`);
-}
-
-// ======================================================================
 // Init
 // ======================================================================
-updateHero();
 updateStoryText();
-renderStep('base');
 updateBill();
-updateExplore();
+renderStep('base');
+d3.select('#scrolly .step').classed('is-active', true);

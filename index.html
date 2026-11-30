@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Hotter Summers, Bigger Bills</title>
-  <link rel="stylesheet" href="style.css?v=3" />
-  <script type="module" src="main.js?v=3"></script>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css?v=4" />
+  <script type="module" src="main.js?v=4"></script>
 </head>
 <body>
   <!-- ============ HOOK ============ -->
@@ -13,18 +14,10 @@
     <p class="kicker">DSC 106 Final Project</p>
     <h1>Hotter Summers, Bigger Bills</h1>
     <p class="lede">By the time today’s college students retire, how many more days will their city need air conditioning?</p>
-    <div class="pick">
-      <label for="heroCity">Pick a city to follow through the story:</label>
-      <select id="heroCity"></select>
-    </div>
-    <p class="hero-answer" id="heroAnswer"></p>
+    <p class="hero-sub">We translated climate-model temperature projections (CMIP6) into <b>cooling-degree-days (CDD)</b>, the number utilities use to forecast air-conditioning demand. Every degree a day’s average sits above 65&nbsp;°F adds one CDD, so a city with 3,000 CDD a year needs roughly three times the cooling of one with 1,000.</p>
     <p class="byline">Shaun Israni · Corey Ngo · Abhinav Krishna · Srinivas Sriram</p>
-    <p class="scroll-hint">Scroll to find out ↓</p>
+    <p class="scroll-hint">Scroll to find out, and click any city on the map to follow it ↓</p>
   </header>
-
-  <section class="prose">
-    <p>Climate change usually arrives as one global number, like “+2.7&nbsp;°C by 2100.” It is hard to feel a global average. But everyone feels a summer power bill. So we translated climate-model temperature projections (CMIP6) into <b>cooling-degree-days (CDD)</b>, the number utilities use to forecast air-conditioning demand. Every degree that a day’s average temperature sits above 65&nbsp;°F adds one CDD. A city with 3,000 CDD a year needs roughly three times as much cooling as one with 1,000.</p>
-  </section>
 
   <!-- ============ SCROLLYTELLING ============ -->
   <section id="scrolly">
@@ -33,6 +26,7 @@
         <p class="beat">Today</p>
         <h3>Cooling is a Sun Belt story</h3>
         <p id="s-base"></p>
+        <p class="hint">👆 Click any circle on the map to follow that city through the rest of the story.</p>
       </div>
       <div class="step" data-step="delta">
         <p class="beat">And…</p>
@@ -49,6 +43,22 @@
         <h3 id="s-city-h"></h3>
         <p id="s-city"></p>
       </div>
+      <div class="step" data-step="bill">
+        <p class="beat">Your bill</p>
+        <h3>More cooling means a bigger summer bill</h3>
+        <p>Air-conditioning use scales roughly with cooling-degree-days. Enter what you pay to cool your home in a typical summer month today:</p>
+        <div class="bill-grid">
+          <label>Today <span class="money"><span>$</span><input type="number" id="billInput" value="120" min="0" step="5" /></span> / month</label>
+          <label>Scenario
+            <select id="billScenario">
+              <option value="ssp126">SSP1-2.6 · strong action</option>
+              <option value="ssp245">SSP2-4.5 · middle road</option>
+              <option value="ssp585" selected>SSP5-8.5 · high emissions</option>
+            </select>
+          </label>
+        </div>
+        <p id="billReadout"></p>
+      </div>
       <div class="step" data-step="scenarios">
         <p class="beat">Therefore…</p>
         <h3>The emissions path we choose sets the size of the bill</h3>
@@ -61,9 +71,15 @@
       </div>
     </div>
     <div class="sticky">
+      <div class="following">
+        <label for="storyCity">Following</label>
+        <select id="storyCity"></select>
+        <span class="following-hint" id="followHint">or click a city on the map</span>
+      </div>
       <div class="view" id="v-map"></div>
       <div class="view" id="v-bars"></div>
       <div class="view" id="v-line"></div>
+      <div class="view" id="v-bill"></div>
       <p class="view-caption" id="viewCaption"></p>
     </div>
   </section>
@@ -88,62 +104,29 @@
     <p class="readout" id="seasonReadout"></p>
   </section>
 
-  <!-- ============ PERSONAL BILL ============ -->
-  <section class="block" id="bill">
-    <h2>What would that do to <em>your</em> bill?</h2>
-    <p class="caption">Air-conditioning use scales roughly with cooling-degree-days. Enter what you pay to cool your home in a typical summer month today, and we’ll scale it by your city’s projected change. Prices are held at today’s rates, so this isolates the effect of the weather.</p>
-    <div class="bill-grid">
-      <label>City <select id="billCity"></select></label>
-      <label>Summer cooling cost today <span class="money"><span>$</span><input type="number" id="billInput" value="120" min="0" step="5" /></span> / month</label>
-      <label>Scenario
-        <select id="billScenario">
-          <option value="ssp126">SSP1-2.6</option>
-          <option value="ssp245" selected>SSP2-4.5</option>
-          <option value="ssp585">SSP5-8.5</option>
-        </select>
-      </label>
-    </div>
-    <div id="billChart" class="chart"></div>
-    <p class="readout" id="billReadout"></p>
-  </section>
-
-  <!-- ============ FREE EXPLORE ============ -->
-  <section class="block" id="explore">
-    <h2>Explore it yourself</h2>
-    <p class="caption">All three views are linked. Pick a scenario and city, hover any mark for exact values, and click a city on the map or in the bars to load it in the line chart.</p>
-    <div class="controls" id="exploreControls">
-      <label>Scenario
-        <select id="exScenario">
-          <option value="ssp126">SSP1-2.6</option>
-          <option value="ssp245">SSP2-4.5</option>
-          <option value="ssp585" selected>SSP5-8.5</option>
-        </select>
-      </label>
-      <label>City <select id="exCity"></select></label>
-      <label class="toggle"><input type="checkbox" id="exModels" /> Show individual models</label>
-    </div>
-    <div class="explore-grid">
-      <div><h3>Added cooling-degree-days, 2070–2099</h3><div id="ex-map" class="chart"></div></div>
-      <div><h3>Change relative to today</h3><div id="ex-bars" class="chart"></div></div>
-    </div>
-    <h3 id="exLineTitle"></h3>
-    <div id="ex-line" class="chart"></div>
-  </section>
-
   <!-- ============ TAKEAWAY ============ -->
   <section class="takeaway">
     <h2>The takeaway</h2>
     <p class="big">The places that will feel hotter summers the most are the ones least built for them.</p>
-    <p>Phoenix and Miami will add the most cooling-degree-days, but they already have air conditioning everywhere. Minneapolis, Chicago and New York will see their cooling demand double to quadruple, in cities where many homes, schools and apartments were never built to be cooled. Seeing every city on one map hides that; putting absolute and relative change side by side, and following one city through three futures, makes it obvious. And the gap between the scenarios shows this is still a choice: under strong climate action, cooling demand levels off by mid-century instead of climbing all the way to 2100.</p>
+    <p>Phoenix and Miami will add the most cooling-degree-days, but they already have air conditioning everywhere. Minneapolis, Chicago and New York will see their cooling demand double to quadruple, in cities where many homes, schools and apartments were never built to be cooled. Seeing every city on one map hides that; showing absolute change and then relative change, and following one city through three futures, makes it obvious. And the gap between the scenarios shows this is still a choice: under strong climate action, cooling demand levels off by mid-century instead of climbing all the way to 2100.</p>
   </section>
 
-  <!-- ============ PROTOTYPE WRITEUP ============ -->
+  <!-- ============ WRITEUP ============ -->
   <section class="block prose-block" id="writeup">
-    <h2>Prototype writeup</h2>
-    <h3>What we have done so far</h3>
-    <p>We pulled monthly near-surface air temperature from three CMIP6 models (GFDL-ESM4, MPI-ESM1-2-LR and MRI-ESM2-0) for the historical run and three future scenarios, and turned it into yearly cooling-degree-days for 11 U.S. cities. The page is laid out as a full story: a hook that asks about your own city, a scrolling sequence built with Scrollama that walks through the "and, but, therefore" of the data, and a closing takeaway. Each story step drives one sticky chart, so the map, the slope chart and the line chart change as you scroll. After the story there is a month-by-decade heatmap for Phoenix with a play button, a bill estimator where you type in your own summer bill, and an explore section where the map, bar chart and line chart are linked by city and scenario. Most charts are working with hover tooltips, and the main text is drafted, but the styling, annotations and video are still rough.</p>
-    <h3>What will be most challenging</h3>
-    <p>The hardest part will be getting the cooling-degree-day numbers to feel trustworthy. Because we are using monthly averages on roughly 1° grid cells, our absolute values come out lower than the real station numbers (Phoenix is about 3,100 here versus about 4,500 observed), and Seattle shows almost no cooling demand at all. We plan to switch to the daily temperature tables, but that means much more data to read and a new processing step, and we will need to check that the city values line up with NOAA normals. The second challenge is showing uncertainty without overwhelming the reader: the three models disagree by several hundred degree-days, and we want the story to say clearly that the direction is certain even when the size is not. Finally, the bill estimator has to stay honest, since it scales a reader's own bill by projected demand and does not model future electricity prices or better insulation.</p>
+    <h2>About this project</h2>
+    <h3>What we built</h3>
+    <p>We pulled monthly near-surface air temperature from three CMIP6 models (GFDL-ESM4, MPI-ESM1-2-LR and MRI-ESM2-0) for the historical run and three future scenarios, and turned it into yearly cooling-degree-days for 11 U.S. cities. The page opens straight into a scrolling story built with Scrollama: one sticky chart changes as each step of the "and, but, therefore" argument scrolls past. Readers choose the city they follow by clicking it on the map, and that choice carries through the line chart, the bill estimate and the story text. After the story, a month-by-decade heatmap shows Phoenix’s cooling season getting longer, and the page closes with the takeaway.</p>
+
+    <h3>Why we chose these visualizations</h3>
+    <p><b>A bubble map to start.</b> Cooling demand is a geographic story (the Sun Belt versus the North), so readers need to see where each city is before comparing them. We put numbers on circle <em>area</em> rather than color because area holds a ratio scale: a circle twice as big means twice the cooling. A choropleth would have colored whole states using a single grid cell per city. The map is also the city picker, since clicking a place you recognize is quicker than scanning a list, and it makes readers choose a city to follow from the very first step.</p>
+    <p><b>Sorted bars for the “but.”</b> The surprise in the data is that the cities with the biggest absolute increases have the smallest <em>relative</em> increases. Circle areas are hard to compare precisely, so for this step we switch to bars on a common baseline, where position along one axis is the most accurate channel people read. We sort them by multiplier and mark ×1 (“no change”) with a reference line so the ranking reads at a glance, and annotate the two ends to point out the reversal.</p>
+    <p><b>A line chart with three futures for the “therefore.”</b> Once the reader has picked a city, time matters most. Lines show the trend, a 10-year rolling mean takes out year-to-year noise that would otherwise hide it, and coloring each emissions scenario on a blue-to-red scale turns the space between the lines into the visible “part that is still up to us.” Model uncertainty appears only in the last step, as thin per-model lines and a shaded range, so it adds to the main message instead of crowding it.</p>
+    <p><b>Bill bars to make it personal.</b> Degree-days are an abstract unit, but a monthly bill is not. Scaling the reader’s own number by their city’s projected change, shown as bars that start at $0, turns the line chart into something they feel. We placed it right after the reader follows their own city so the jump from “more demand” to “more cost” comes naturally. Prices are held fixed on purpose so the bars show the effect of the weather alone.</p>
+    <p><b>A heatmap for the season.</b> Annual totals hide <em>when</em> cooling is needed. A month-by-decade grid with a sequential color scale shows the cooling season spreading into spring and fall, and the play button reveals it one decade at a time so the change reads as motion.</p>
+    <p><b>What we removed.</b> An earlier version ended with an “explore” panel that repeated the map, bars and line chart. Staff feedback pointed out it repeated the story, so we folded its useful parts (clicking a city, tooltips, the per-model view) into the scrolling story and cut the duplicate.</p>
+
+    <h3>What was most challenging</h3>
+    <p>The hardest part is making the cooling-degree-day numbers trustworthy. Because we use monthly averages on roughly 1° grid cells, our absolute values come out lower than real station numbers (Phoenix is about 3,100 here versus about 4,500 observed), and Seattle shows almost no cooling demand at all. That bias is largest in cooler cities, so their multipliers are likely overstated, even though every city and every model points the same direction. Switching to daily temperature tables would fix this, but it means reading much more data and lining the results up against NOAA normals. The second challenge is showing uncertainty without overwhelming the reader: the three models disagree by several hundred degree-days, and we want the story to say clearly that the direction is certain even when the size is not. Finally, the bill estimator has to stay honest, since it scales a reader’s own bill by projected demand and does not model future electricity prices or better insulation.</p>
   </section>
 
   <!-- ============ VIDEO ============ -->
@@ -164,7 +147,7 @@
       <li><b>Models:</b> GFDL-ESM4, MPI-ESM1-2-LR and MRI-ESM2-0. Lines show the three-model mean unless noted.</li>
       <li><b>Scenarios:</b> historical (1985–2014) and SSP1-2.6, SSP2-4.5, SSP5-8.5 (2015–2100).</li>
       <li><b>Cooling-degree-days:</b> for the grid cell nearest each city, days in month × max(0, monthly mean °F − 65), summed per year. Trend lines use a 10-year rolling mean.</li>
-      <li><b>Limitations:</b> monthly means and ~1° grid cells smooth out hot days, so absolute CDD run below station-based normals (Phoenix ≈3,100 here vs ≈4,500 observed) and coastal Seattle reads near zero (excluded from ratios). Relative changes and directions are robust. The bill estimate holds electricity prices and home efficiency constant.</li>
+      <li><b>Limitations:</b> monthly means and ~1° grid cells smooth out hot days, so absolute CDD run below station-based normals (Phoenix ≈3,100 here vs ≈4,500 observed) and coastal Seattle reads near zero (excluded from ratios). The direction of change is robust across all models and scenarios; because the low bias is largest where baselines are small, multipliers for cooler cities (e.g. Minneapolis, Denver) are likely overstated. The bill estimate holds electricity prices and home efficiency constant.</li>
     </ul>
     <p class="team">Shaun Israni · Corey Ngo · Abhinav Krishna · Srinivas Sriram · DSC 106, UC San Diego</p>
   </footer>

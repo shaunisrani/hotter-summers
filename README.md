@@ -10,12 +10,10 @@ CMIP6 near-surface air temperature (`Amon/tas`, member `r1i1p1f1`) from the NOAA
 Note: some model stores use time origins that don't match their first timestep (e.g. GFDL scenario runs count from 1850; MPI scenario runs store 2015–2034 at the end of the array), so the time coordinate must be decoded explicitly.
 
 ## Page structure
-1. **Hook**: pick a city; personalized answer for ~2066
-2. **Scrollytelling** (Scrollama): today → and every city rises → but northern cities multiply most → your city → therefore emissions choices matter → model uncertainty
+1. **Hook**: title, question, and a one-paragraph primer on cooling-degree-days
+2. **Scrollytelling** (Scrollama): today (click a city on the map to follow it) → and every city rises → but northern cities multiply most → your city → your bill (enter your own cooling cost) → therefore emissions choices matter → model uncertainty
 3. **Season heatmap**: Phoenix month × decade with play/scrub animation
-4. **Bill estimator**: scale your own summer cooling bill by projected CDD change
-5. **Explore**: linked map, bars and line chart
-6. **Takeaway**, demo video slot, data & methods
+4. **Takeaway**, design rationale writeup, demo video slot, data & methods
 
 ## Files
 - `index.html` — page structure and text
